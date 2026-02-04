@@ -1,0 +1,38 @@
+/* Default (Light Mode) */
+:root {
+    --bg-color: #ffffff;
+    --text-color: #333333;
+    --button-bg: #007bff;
+    --button-text-color: white;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s, color 0.3s;
+    padding: 20px;
+}
+
+button {
+    background-color: var(--button-bg);
+    color: var(--button-text-color);
+    border: none;
+    padding: 10px 20px;
+    font-size: 1.1em;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+/* Dark Mode styles */
+.dark-mode {
+    --bg-color: #333333;
+    --text-color: #ffffff;
+    --button-bg: #555555;
+    --button-text-color: white;
+}
