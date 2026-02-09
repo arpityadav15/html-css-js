@@ -1,0 +1,213 @@
+import { useState } from 'react'
+
+const RegistrationForm = () => {
+	const [formData, setFormData] = useState({
+		name: '',
+		email: '',
+		role: '',
+		gender: '',
+		skills: [],
+		acceptTerms: false,
+	})
+
+	const [errors, setErrors] = useState({})
+
+	// Handle text, select, radio, terms checkbox
+	const handleChange = (e) => {
+		const { name, value, type, checked } = e.target
+
+		setFormData({
+			...formData,
+			[name]: type === 'checkbox' ? checked : value,
+		})
+	}
+
+	// Handle skills checkbox
+	const handleSkillChange = (e) => {
+		const { value, checked } = e.target
+
+		setFormData((prev) => ({
+			...prev,
+			skills: checked
+				? [...prev.skills, value]
+				: prev.skills.filter((skill) => skill !== value),
+		}))
+	}
+
+	// Validation
+	const validate = () => {
+		let newErrors = {}
+
+		if (!formData.name.trim()) {
+			newErrors.name = 'Name is required'
+		}
+
+		if (!formData.email.trim()) {
+			newErrors.email = 'Email is required'
+		} else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+			newErrors.email = 'Invalid email format'
+		}
+
+		if (!formData.role) {
+			newErrors.role = 'Please select a role'
+		}
+
+		if (!formData.gender) {
+			newErrors.gender = 'Please select gender'
+		}
+
+		if (formData.skills.length === 0) {
+			newErrors.skills = 'Select at least one skill'
+		}
+
+		if (!formData.acceptTerms) {
+			newErrors.acceptTerms = 'You must accept the terms'
+		}
+
+		setErrors(newErrors)
+
+		return Object.keys(newErrors).length === 0
+	}
+
+	// Submit
+	const handleSubmit = (e) => {
+		e.preventDefault()
+
+		if (validate()) {
+			console.log('Form Data:', formData)
+			alert('Registration Successful 🎉')
+
+			// Reset form
+			setFormData({
+				name: '',
+				email: '',
+				role: '',
+				gender: '',
+				skills: [],
+				acceptTerms: false,
+			})
+			setErrors({})
+		}
+	}
+
+	return (
+		<div className='min-h-screen flex items-center justify-center bg-gray-100'>
+			<form
+				onSubmit={handleSubmit}
+				className='bg-white p-6 rounded-lg shadow-md w-[420px]'
+			>
+				<h2 className='text-2xl font-bold mb-4 text-center'>Registration</h2>
+
+				{/* Name */}
+				<div className='mb-3'>
+					<input
+						name='name'
+						placeholder='Name'
+						value={formData.name}
+						onChange={handleChange}
+						className={`w-full border rounded px-3 py-2 ${
+							errors.name ? 'border-red-500' : ''
+						}`}
+					/>
+					{errors.name && <p className='text-red-500 text-sm'>{errors.name}</p>}
+				</div>
+
+				{/* Email */}
+				<div className='mb-3'>
+					<input
+						name='email'
+						placeholder='Email'
+						value={formData.email}
+						onChange={handleChange}
+						className={`w-full border rounded px-3 py-2 ${
+							errors.email ? 'border-red-500' : ''
+						}`}
+					/>
+					{errors.email && (
+						<p className='text-red-500 text-sm'>{errors.email}</p>
+					)}
+				</div>
+
+				{/* Role */}
+				<div className='mb-3'>
+					<select
+						name='role'
+						value={formData.role}
+						onChange={handleChange}
+						className='w-full border rounded px-3 py-2'
+					>
+						<option value=''>Select role</option>
+						<option value='admin'>Admin</option>
+						<option value='trainer'>Trainer</option>
+						<option value='student'>Student</option>
+					</select>
+					{errors.role && <p className='text-red-500 text-sm'>{errors.role}</p>}
+				</div>
+
+				{/* Gender */}
+				<div className='mb-3'>
+					<div className='flex gap-4'>
+						{['male', 'female'].map((g) => (
+							<label key={g} className='flex items-center gap-2 capitalize'>
+								<input
+									type='radio'
+									name='gender'
+									value={g}
+									checked={formData.gender === g}
+									onChange={handleChange}
+								/>
+								{g}
+							</label>
+						))}
+					</div>
+					{errors.gender && (
+						<p className='text-red-500 text-sm'>{errors.gender}</p>
+					)}
+				</div>
+
+				{/* Skills */}
+				<div className='mb-3'>
+					{['Java', 'React', 'Spring'].map((skill) => (
+						<label key={skill} className='flex items-center gap-2'>
+							<input
+								type='checkbox'
+								value={skill}
+								checked={formData.skills.includes(skill)}
+								onChange={handleSkillChange}
+							/>
+							{skill}
+						</label>
+					))}
+					{errors.skills && (
+						<p className='text-red-500 text-sm'>{errors.skills}</p>
+					)}
+				</div>
+
+				{/* Terms */}
+				<label className='flex items-center gap-2 mb-3'>
+					<input
+						type='checkbox'
+						name='acceptTerms'
+						checked={formData.acceptTerms}
+						onChange={handleChange}
+					/>
+					Accept terms
+				</label>
+				{errors.acceptTerms && (
+					<p className='text-red-500 text-sm mb-2'>
+						{errors.acceptTerms}
+					</p>
+				)}
+
+				<button
+					disabled={!formData.acceptTerms}
+					className='w-full bg-blue-600 text-white py-2 rounded disabled:bg-gray-400'
+				>
+					Register
+				</button>
+			</form>
+		</div>
+	)
+}
+
+export default RegistrationForm
